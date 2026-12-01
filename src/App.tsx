@@ -15,6 +15,7 @@ import { DEFAULT_INDENT, indentString } from './editor/indentation'
 import {
   detectEol,
   diskMtime,
+  ensureFolderAccess,
   ensurePermission,
   exportFile,
   fileInFolder,
@@ -630,10 +631,19 @@ export default function App() {
       const dir = recent ?? (await pickFolder())
       if (!dir) return
       // da una recente: il permesso si chiede ora, col clic dell'utente (dopo non si potrebbe)
-      if (recent) await ensurePermission(dir, 'readwrite').catch(() => false)
+      if (recent) {
+        const ok = await ensureFolderAccess(dir).catch((err: Error) => {
+          flash(`«${dir.name}» non si apre: ${err.message}`)
+          return null
+        })
+        if (ok === null) return
+        if (!ok) flash(`Il browser non ha dato il permesso su «${dir.name}»: usa «Riconnetti» nell'esplora file`)
+      }
       setRecentFolders(await addRecentFolder(dir))
       setSettings((s) => ({ ...s, sidebar: true }))
-      for (const d of folders) if (await d.isSameEntry(dir).catch(() => false)) return
+      for (const d of folders) {
+        if (await d.isSameEntry(dir).catch(() => false)) return flash(`«${dir.name}» è già aperta nell'esplora file`)
+      }
       setFolders([...folders, dir])
     } catch (err) {
       flash(`Errore: ${(err as Error).message}`)

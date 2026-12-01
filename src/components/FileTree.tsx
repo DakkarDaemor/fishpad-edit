@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
-import { ensurePermission, exportFile, permissionState, pickUploads } from '../fs'
+import { ensureFolderAccess, ensurePermission, exportFile, permissionState, pickUploads } from '../fs'
 import { createFile, createFolder, deleteEntry, listDir, parentPath, type TreeEntry } from '../explorer'
 import { importFiles } from '../workspace'
 import { ContextMenu, type MenuItem } from './Menu'
@@ -69,7 +69,8 @@ export function FileTree({ root, workspace, version, activePath, onOpen, onBookm
 
   useEffect(() => {
     let cancelled = false
-    void permissionState(root, 'readwrite').then((state) => !cancelled && setGranted(state === 'granted'))
+    // basta la lettura: con la scrittura bloccata la cartella si sfoglia lo stesso
+    void permissionState(root, 'read').then((state) => !cancelled && setGranted(state === 'granted'))
     return () => {
       cancelled = true
     }
@@ -83,7 +84,7 @@ export function FileTree({ root, workspace, version, activePath, onOpen, onBookm
   }, [granted, refresh, version])
 
   async function reconnect() {
-    setGranted(await ensurePermission(root, 'readwrite').catch(() => false))
+    setGranted(await ensureFolderAccess(root).catch(() => false))
   }
 
   function toggle(path: string) {

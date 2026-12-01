@@ -174,14 +174,27 @@ export async function filesFromDrop(dt: DataTransfer): Promise<OpenedFile[]> {
 
 export const hasFolderAccess = typeof window !== 'undefined' && 'showDirectoryPicker' in window
 
-/** Sceglie una cartella, con il permesso di modificarla (esplora file); null se annullato. */
+/**
+ * Sceglie una cartella, con il permesso di modificarla (esplora file); null se annullato.
+ * Se la scrittura è bloccata (criteri aziendali del browser) la richiede in sola lettura: il selettore si riapre.
+ */
 export async function pickFolder(): Promise<FileSystemDirectoryHandle | null> {
   try {
     return await window.showDirectoryPicker({ mode: 'readwrite' })
   } catch (err) {
     if (isAbort(err)) return null
-    throw err
+    try {
+      return await window.showDirectoryPicker({ mode: 'read' })
+    } catch (err2) {
+      if (isAbort(err2)) return null
+      throw err
+    }
   }
+}
+
+/** Accesso alla cartella: in scrittura se si può, altrimenti in sola lettura; false se nemmeno quello. */
+export async function ensureFolderAccess(dir: FileSystemDirectoryHandle): Promise<boolean> {
+  return (await ensurePermission(dir, 'readwrite').catch(() => false)) || ensurePermission(dir, 'read')
 }
 
 /** Handle del file al percorso indicato nella cartella, null se non esiste. */

@@ -2,6 +2,11 @@
 
 Versione `MAJOR.MINOR` (vedi [README](README.md#versioni)): MAJOR sale con nuove funzionalità, MINOR con correzioni.
 
+## 22.1
+
+- Aprendo una cartella recente non succedeva niente senza spiegazioni in due casi: se era già aperta o se il browser non dava il permesso. Ora un messaggio dice cosa è successo.
+- Cartelle in sola lettura quando il browser blocca la scrittura (per esempio con i criteri aziendali di Chrome): prima non si aprivano né dalle recenti né da «Apri cartella…», ora si sfogliano e i file si aprono; creare, rinominare o salvare dà «Permesso di scrittura negato». Da «Apri cartella…» il selettore si riapre una seconda volta per chiederla in lettura.
+
 ## 22.0
 
 - **Esporta la chat**: nuovo pulsante «Esporta» in cima alla chat AI, salva la conversazione come file Markdown (domande con file, righe e testo selezionato; risposte col modello che le ha date).
